@@ -1,0 +1,107 @@
+
+<section class="wishlist-page">
+
+  <div class="wishlist-header">
+    <span class="eyebrow">YOUR PERSONAL COLLECTION</span>
+    <h1>My Wishlist</h1>
+    <p>All the pieces you've saved, gathered in one place.</p>
+  </div>
+
+  @if (loading) {
+    <div class="wishlist-message">
+      Loading your wishlist...
+    </div>
+  }
+
+  @else if (errorMessage) {
+    <div class="wishlist-message error">
+      {{ errorMessage }}
+      <button type="button" (click)="loadWishlist()">Try Again</button>
+    </div>
+  }
+
+  @else if (products.length === 0) {
+
+    <div class="empty-wishlist">
+      <div class="empty-heart">♡</div>
+      <h2>Your wishlist is waiting</h2>
+      <p>Save your favourite products and find them here whenever you need them.</p>
+      <a routerLink="/products" class="shop-button">EXPLORE PRODUCTS</a>
+    </div>
+
+  }
+
+  @else {
+
+    <div class="wishlist-toolbar">
+      <span>{{ products.length }} saved products</span>
+      <a routerLink="/products">Continue Shopping →</a>
+    </div>
+
+    <div class="wishlist-grid">
+
+      @for (product of products; track product._id) {
+
+        <article class="wishlist-card">
+
+          <a [routerLink]="['/products', product.slug]" class="product-image">
+            <img
+              [src]="getProductImage(product)"
+              [alt]="product.name"
+            />
+          </a>
+
+          <button
+            type="button"
+            class="remove-button"
+            [disabled]="removingProductId === product._id"
+            (click)="removeProduct(product._id)"
+            aria-label="Remove from wishlist"
+          >
+            @if (removingProductId === product._id) {
+              Removing...
+            } @else {
+              ×
+            }
+          </button>
+
+          <div class="product-info">
+            <span class="product-brand">{{ product.brand }}</span>
+
+            <a
+              [routerLink]="['/products', product.slug]"
+              class="product-name"
+            >
+              {{ product.name }}
+            </a>
+
+            <div class="product-price">
+              <strong>₹{{ product.sellingPrice | number:'1.2-2' }}</strong>
+
+              @if (product.discount > 0) {
+                <span class="old-price">
+                  ₹{{ product.price | number:'1.2-2' }}
+                </span>
+                <span class="discount">
+                  {{ product.discount }}% OFF
+                </span>
+              }
+            </div>
+
+            <a
+              [routerLink]="['/products', product.slug]"
+              class="view-product"
+            >
+              VIEW PRODUCT →
+            </a>
+          </div>
+
+        </article>
+
+      }
+
+    </div>
+
+  }
+
+</section>

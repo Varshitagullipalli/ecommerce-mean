@@ -1,0 +1,160 @@
+
+<div class="order-details-page">
+  <div class="details-container">
+
+    <button class="back-button" (click)="backToOrders()">
+      <i class="bi bi-arrow-left"></i>
+      Back to My Orders
+    </button>
+
+    <div class="page-heading">
+      <span class="eyebrow">YOUR ACCOUNT</span>
+      <h1>Order Details</h1>
+      <p>View your order information and purchase summary.</p>
+    </div>
+
+    <div *ngIf="loading" class="loading-state">
+      <div class="spinner-border" role="status"></div>
+      <p>Loading order details...</p>
+    </div>
+
+    <div *ngIf="errorMessage && !loading" class="error-message">
+      <i class="bi bi-exclamation-circle"></i>
+      {{ errorMessage }}
+      <button (click)="backToOrders()">Back to My Orders</button>
+    </div>
+
+    <ng-container *ngIf="order && !loading">
+
+      <section class="order-overview">
+        <div>
+          <span class="section-label">ORDER NUMBER</span>
+          <h2>{{ order.orderId }}</h2>
+          <p>Placed on {{ formatDate(order.createdAt) }}</p>
+        </div>
+
+        <span class="status-badge" [ngClass]="getStatusClass(order.orderStatus)">
+          {{ order.orderStatus }}
+        </span>
+      </section>
+
+      <div class="details-grid">
+
+        <div class="main-column">
+
+          <section class="details-card">
+            <h3>
+              <i class="bi bi-bag"></i>
+              Items Ordered
+            </h3>
+
+            <div class="order-product" *ngFor="let item of order.items">
+              <div class="product-image">
+                <img
+                  [src]="item.image.startsWith('http') ? item.image : '/' + item.image.replace('/', '')"
+                  [alt]="item.name"
+                >
+              </div>
+
+              <div class="product-info">
+                <h4>{{ item.name }}</h4>
+                <p>Quantity: {{ item.quantity }}</p>
+                <span>₹{{ item.sellingPrice | number:'1.2-2' }} each</span>
+              </div>
+
+              <strong class="item-total">
+                ₹{{ (item.sellingPrice * item.quantity) | number:'1.2-2' }}
+              </strong>
+            </div>
+
+            <div class="item-count">
+              Total items: {{ getItemCount() }}
+            </div>
+          </section>
+
+          <section class="details-card">
+            <h3>
+              <i class="bi bi-geo-alt"></i>
+              Delivery Address
+            </h3>
+
+            <div class="address-details">
+              <strong>{{ order.shippingAddress.name }}</strong>
+              <p>{{ order.shippingAddress.mobile }}</p>
+              <p>{{ order.shippingAddress.email }}</p>
+              <p>{{ order.shippingAddress.street }}</p>
+              <p>
+                {{ order.shippingAddress.city }},
+                {{ order.shippingAddress.state }}
+                - {{ order.shippingAddress.pinCode }}
+              </p>
+              <p>{{ order.shippingAddress.country }}</p>
+            </div>
+          </section>
+
+        </div>
+
+        <aside class="side-column">
+
+          <section class="details-card">
+            <h3>
+              <i class="bi bi-receipt"></i>
+              Payment Summary
+            </h3>
+
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span>₹{{ order.subtotal | number:'1.2-2' }}</span>
+            </div>
+
+            <div class="summary-row">
+              <span>Discount</span>
+              <span>- ₹{{ order.discount | number:'1.2-2' }}</span>
+            </div>
+
+            <div class="summary-row">
+              <span>Shipping</span>
+              <span>FREE</span>
+            </div>
+
+            <div class="summary-total">
+              <span>Total Amount</span>
+              <strong>₹{{ order.totalAmount | number:'1.2-2' }}</strong>
+            </div>
+          </section>
+
+          <section class="details-card payment-card">
+            <h3>
+              <i class="bi bi-credit-card"></i>
+              Payment Information
+            </h3>
+
+            <div class="summary-row">
+              <span>Payment Method</span>
+              <strong>{{ order.paymentMethod === 'COD' ? 'Cash on Delivery' : order.paymentMethod }}</strong>
+            </div>
+
+            <div class="summary-row">
+              <span>Payment Status</span>
+              <strong>{{ order.paymentStatus }}</strong>
+            </div>
+
+            <div class="summary-row">
+              <span>Order Status</span>
+              <strong>{{ order.orderStatus }}</strong>
+            </div>
+          </section>
+
+        </aside>
+      </div>
+
+      <div class="bottom-actions">
+        <button class="shop-button" (click)="continueShopping()">
+          Continue Shopping
+          <i class="bi bi-arrow-right"></i>
+        </button>
+      </div>
+
+    </ng-container>
+  </div>
+</div>

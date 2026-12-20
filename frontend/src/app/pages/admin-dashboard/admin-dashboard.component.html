@@ -1,0 +1,100 @@
+
+<div class="admin-page">
+  <div class="admin-header">
+    <div>
+      <span class="eyebrow">NOVA ADMINISTRATION</span>
+      <h1>Dashboard</h1>
+      <p>Welcome to your store management dashboard.</p>
+    </div>
+    <button class="refresh-btn" (click)="loadDashboard()">
+      <i class="bi bi-arrow-clockwise"></i> Refresh
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="message">
+    Loading dashboard statistics...
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <ng-container *ngIf="!loading && dashboard">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-box-seam"></i></div>
+        <span>Total Products</span>
+        <h2>{{ dashboard.stats.totalProducts }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-grid"></i></div>
+        <span>Total Categories</span>
+        <h2>{{ dashboard.stats.totalCategories }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-bag-check"></i></div>
+        <span>Total Orders</span>
+        <h2>{{ dashboard.stats.totalOrders }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-people"></i></div>
+        <span>Total Customers</span>
+        <h2>{{ dashboard.stats.totalCustomers }}</h2>
+      </div>
+
+      <div class="stat-card sales-card">
+        <div class="stat-icon"><i class="bi bi-currency-rupee"></i></div>
+        <span>Total Order Value</span>
+        <h2>{{ dashboard.stats.totalSales | currency:'INR':'symbol':'1.2-2' }}</h2>
+      </div>
+    </div>
+
+    <section class="recent-orders">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">ORDER MANAGEMENT</span>
+          <h2>Recent Orders</h2>
+        </div>
+        <span class="order-count">
+          {{ dashboard.recentOrders.length }} recent orders
+        </span>
+      </div>
+
+      <div class="table-wrapper" *ngIf="dashboard.recentOrders.length > 0">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Date</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let order of dashboard.recentOrders">
+              <td>{{ order.orderId }}</td>
+              <td>
+                <strong>{{ order.user?.name || 'Customer' }}</strong>
+                <small>{{ order.user?.email || '' }}</small>
+              </td>
+              <td>{{ order.createdAt | date:'dd MMM yyyy' }}</td>
+              <td>{{ order.totalAmount | currency:'INR':'symbol':'1.2-2' }}</td>
+              <td>
+                <span class="status">{{ order.orderStatus }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p *ngIf="dashboard.recentOrders.length === 0" class="message">
+        No orders available yet.
+      </p>
+    </section>
+  </ng-container>
+</div>

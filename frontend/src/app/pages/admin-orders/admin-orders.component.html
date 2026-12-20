@@ -1,0 +1,316 @@
+
+<div class="admin-orders-page">
+
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">NOVA ADMINISTRATION</span>
+      <h1>Order Management</h1>
+      <p>View customer orders and manage their fulfilment status.</p>
+    </div>
+
+    <button class="refresh-btn" type="button" (click)="loadOrders()">
+      <i class="bi bi-arrow-clockwise"></i>
+      Refresh
+    </button>
+  </div>
+
+  <div class="summary-card">
+    <div class="summary-icon">
+      <i class="bi bi-bag-check"></i>
+    </div>
+    <div>
+      <span>Total Orders</span>
+      <strong>{{ totalOrders }}</strong>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input
+        type="text"
+        placeholder="Search order ID, customer, mobile or email..."
+        [(ngModel)]="search"
+        (keyup.enter)="searchOrders()"
+      />
+      @if (search) {
+        <button type="button" (click)="clearSearch()" aria-label="Clear search">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      }
+    </div>
+
+    <button class="search-btn" type="button" (click)="searchOrders()">
+      Search
+    </button>
+
+    <select [(ngModel)]="selectedStatus" (change)="filterOrders()">
+      @for (status of statusOptions; track status) {
+        <option [value]="status">
+          {{ status === 'ALL' ? 'All Statuses' : status }}
+        </option>
+      }
+    </select>
+  </div>
+
+  @if (successMessage) {
+    <div class="success-message">
+      <i class="bi bi-check-circle"></i>
+      {{ successMessage }}
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="error-message">
+      <i class="bi bi-exclamation-circle"></i>
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (loading) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading orders...</p>
+    </div>
+  } @else {
+
+    <div class="orders-table-wrapper">
+      <table class="orders-table">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Customer</th>
+            <th>Date</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Payment</th>
+            <th>Order Status</th>
+            <th>Update Status</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (order of orders; track order._id) {
+            <tr>
+              <td>
+                <strong class="order-id">{{ order.orderId }}</strong>
+              </td>
+
+              <td>
+                <div class="customer-cell">
+                  <strong>{{ order.shippingAddress.name }}</strong>
+                  <small>{{ order.shippingAddress.mobile }}</small>
+                  <small>{{ order.user?.email || order.shippingAddress.email }}</small>
+                </div>
+              </td>
+
+              <td class="date-cell">
+                {{ formatDate(order.createdAt) }}
+              </td>
+
+              <td>{{ getItemCount(order) }}</td>
+
+              <td class="amount-cell">
+                ₹{{ order.totalAmount | number:'1.2-2' }}
+              </td>
+
+              <td>
+                <span class="payment-method">{{ order.paymentMethod }}</span>
+                <small class="payment-status">{{ order.paymentStatus }}</small>
+              </td>
+
+              <td>
+                <span class="status-badge" [ngClass]="getStatusClass(order.orderStatus)">
+                  {{ order.orderStatus }}
+                </span>
+              </td>
+
+              <td>
+                <div class="status-update">
+                  <select
+                    [(ngModel)]="statusChanges[order._id]"
+                    [disabled]="order.orderStatus === 'CANCELLED' || order.orderStatus === 'DELIVERED' || updatingOrderId === order._id"
+                  >
+                    @for (status of editableStatuses; track status) {
+                      <option [value]="status">{{ status }}</option>
+                    }
+                  </select>
+
+                  <button
+                    type="button"
+                    class="update-btn"
+                    [disabled]="updatingOrderId === order._id || statusChanges[order._id] === order.orderStatus || order.orderStatus === 'CANCELLED' || order.orderStatus === 'DELIVERED'"
+                    (click)="updateStatus(order)"
+                  >
+                    {{ updatingOrderId === order._id ? 'Saving...' : 'Save' }}
+                  </button>
+                </div>
+              </td>
+
+              <td>
+                <button
+                  type="button"
+                  class="details-btn"
+                  (click)="viewDetails(order)"
+                >
+                  View
+                </button>
+              </td>
+            </tr>
+          }
+
+          @if (orders.length === 0) {
+            <tr>
+              <td colspan="9" class="empty-cell">
+                <i class="bi bi-inbox"></i>
+                <strong>No orders found</strong>
+                <span>Try changing your search or status filter.</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (totalPages > 1) {
+      <div class="pagination">
+        <button
+          type="button"
+          [disabled]="currentPage === 1"
+          (click)="changePage(currentPage - 1)"
+        >
+          Previous
+        </button>
+
+        <span>Page {{ currentPage }} of {{ totalPages }}</span>
+
+        <button
+          type="button"
+          [disabled]="currentPage === totalPages"
+          (click)="changePage(currentPage + 1)"
+        >
+          Next
+        </button>
+      </div>
+    }
+  }
+
+  @if (detailsLoading) {
+    <div class="details-loading">
+      Loading order details...
+    </div>
+  }
+
+  @if (selectedOrder) {
+    <div class="modal-backdrop" (click)="closeDetails()">
+      <div class="order-modal" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+          <div>
+            <span class="eyebrow">ORDER DETAILS</span>
+            <h2>{{ selectedOrder.orderId }}</h2>
+          </div>
+
+          <button type="button" class="close-btn" (click)="closeDetails()">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+
+        <div class="modal-body">
+
+          <div class="detail-section">
+            <h3>Order Information</h3>
+
+            <div class="detail-grid">
+              <div>
+                <span>Order Date</span>
+                <strong>{{ formatDate(selectedOrder.createdAt) }}</strong>
+              </div>
+
+              <div>
+                <span>Order Status</span>
+                <strong>{{ selectedOrder.orderStatus }}</strong>
+              </div>
+
+              <div>
+                <span>Payment Method</span>
+                <strong>{{ selectedOrder.paymentMethod }}</strong>
+              </div>
+
+              <div>
+                <span>Payment Status</span>
+                <strong>{{ selectedOrder.paymentStatus }}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <h3>Customer & Delivery Address</h3>
+
+            <p><strong>{{ selectedOrder.shippingAddress.name }}</strong></p>
+            <p>{{ selectedOrder.shippingAddress.mobile }}</p>
+            <p>{{ selectedOrder.shippingAddress.email }}</p>
+            <p>
+              {{ selectedOrder.shippingAddress.street }},
+              {{ selectedOrder.shippingAddress.city }},
+              {{ selectedOrder.shippingAddress.state }} -
+              {{ selectedOrder.shippingAddress.pinCode }}
+            </p>
+            <p>{{ selectedOrder.shippingAddress.country }}</p>
+          </div>
+
+          <div class="detail-section">
+            <h3>Ordered Products</h3>
+
+            @for (item of selectedOrder.items; track $index) {
+              <div class="modal-product">
+                <div class="modal-product-image">
+                  @if (item.image) {
+                    <img [src]="item.image" [alt]="item.name" />
+                  } @else {
+                    <i class="bi bi-image"></i>
+                  }
+                </div>
+
+                <div class="modal-product-info">
+                  <strong>{{ item.name }}</strong>
+                  <span>Quantity: {{ item.quantity }}</span>
+                  <span>Price: ₹{{ item.sellingPrice | number:'1.2-2' }}</span>
+                </div>
+
+                <strong class="item-total">
+                  ₹{{ item.sellingPrice * item.quantity | number:'1.2-2' }}
+                </strong>
+              </div>
+            }
+          </div>
+
+          <div class="order-total-section">
+            <div>
+              <span>Subtotal</span>
+              <strong>₹{{ selectedOrder.subtotal | number:'1.2-2' }}</strong>
+            </div>
+
+            <div>
+              <span>Discount</span>
+              <strong>₹{{ selectedOrder.discount | number:'1.2-2' }}</strong>
+            </div>
+
+            <div class="grand-total">
+              <span>Total Amount</span>
+              <strong>₹{{ selectedOrder.totalAmount | number:'1.2-2' }}</strong>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" (click)="closeDetails()">Close</button>
+        </div>
+
+      </div>
+    </div>
+  }
+
+</div>

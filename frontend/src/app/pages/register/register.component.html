@@ -1,0 +1,128 @@
+
+<section class="auth-page">
+
+  <div class="auth-container">
+
+    <div class="auth-image">
+      <div class="auth-image-content">
+        <span class="auth-eyebrow">WELCOME TO NOVA</span>
+        <h1>Discover a world of <span>possibilities.</span></h1>
+        <p>Fashion, technology, kitchen essentials and furniture — everything you love, all in one place.</p>
+      </div>
+    </div>
+
+    <div class="auth-form-section">
+
+      <div class="auth-heading">
+        <span class="brand-name">NOVA<span>.</span></span>
+        <h2>Create Account</h2>
+        <p>Join NOVA and enjoy a better shopping experience.</p>
+      </div>
+
+      @if (errorMessage) {
+        <div class="alert-message error-message">
+          {{ errorMessage }}
+        </div>
+      }
+
+      @if (successMessage) {
+        <div class="alert-message success-message">
+          {{ successMessage }}
+        </div>
+      }
+
+      <form (ngSubmit)="onSubmit()" #registerForm="ngForm">
+
+        <div class="form-group">
+          <label for="name">Full Name *</label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            [(ngModel)]="formData.name"
+            placeholder="Enter your full name"
+            required
+            autocomplete="name">
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address *</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            [(ngModel)]="formData.email"
+            placeholder="Enter your email address"
+            required
+            email
+            autocomplete="email">
+        </div>
+
+        <div class="form-group">
+          <label for="mobile">Mobile Number</label>
+          <input
+            type="tel"
+            id="mobile"
+            name="mobile"
+            [(ngModel)]="formData.mobile"
+            placeholder="Enter your mobile number"
+            maxlength="10"
+            pattern="[0-9]{10}"
+            autocomplete="tel">
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password *</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            [(ngModel)]="formData.password"
+            placeholder="Create a password"
+            minlength="8"
+            required
+            autocomplete="new-password">
+          <small>Minimum 8 characters.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password *</label>
+          <input
+            type="password"
+            id="confirmPassword"
+            name="confirmPassword"
+            [(ngModel)]="confirmPassword"
+            placeholder="Re-enter your password"
+            required
+            autocomplete="new-password">
+        </div>
+
+        <button
+          type="submit"
+          class="auth-submit-button"
+          [disabled]="loading || registerForm.invalid">
+
+          @if (loading) {
+            Creating Account...
+          } @else {
+            Create Account
+          }
+
+        </button>
+
+      </form>
+
+      <p class="auth-switch">
+        Already have an account?
+        <a routerLink="/login">Sign In</a>
+      </p>
+
+      <p class="auth-terms">
+        By creating an account, you agree to our shopping terms and conditions.
+      </p>
+
+    </div>
+
+  </div>
+
+</section>

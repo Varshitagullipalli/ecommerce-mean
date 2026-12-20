@@ -1,0 +1,257 @@
+
+.wishlist-page {
+  min-height: 75vh;
+  padding: 55px 7%;
+  background: #faf9f6;
+  color: #252525;
+}
+
+.wishlist-header {
+  text-align: center;
+  margin-bottom: 45px;
+}
+
+.eyebrow {
+  color: #a17b45;
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: 600;
+}
+
+.wishlist-header h1 {
+  margin: 12px 0;
+  font-family: Georgia, serif;
+  font-size: 42px;
+  font-weight: 400;
+}
+
+.wishlist-header p {
+  color: #777;
+  font-size: 14px;
+}
+
+.wishlist-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e5dfd5;
+  font-size: 13px;
+}
+
+.wishlist-toolbar a {
+  color: #896638;
+  text-decoration: none;
+}
+
+.wishlist-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 25px;
+}
+
+.wishlist-card {
+  position: relative;
+  background: #fff;
+  border: 1px solid #eee9e0;
+  overflow: hidden;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.wishlist-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, .07);
+}
+
+.product-image {
+  display: block;
+  height: 245px;
+  background: #f3f0eb;
+  overflow: hidden;
+}
+
+.product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.remove-button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  color: #a17b45;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.remove-button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.product-info {
+  padding: 18px;
+}
+
+.product-brand {
+  display: block;
+  color: #a17b45;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.product-name {
+  display: block;
+  margin: 9px 0;
+  color: #252525;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.product-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  font-size: 13px;
+}
+
+.product-price strong {
+  font-size: 15px;
+}
+
+.old-price {
+  color: #999;
+  text-decoration: line-through;
+}
+
+.discount {
+  color: #a17b45;
+  font-size: 11px;
+}
+
+.view-product {
+  display: block;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid #252525;
+  color: #252525;
+  text-align: center;
+  text-decoration: none;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  transition: all .2s ease;
+}
+
+.view-product:hover {
+  background: #252525;
+  color: #fff;
+}
+
+.empty-wishlist {
+  max-width: 550px;
+  margin: 70px auto;
+  text-align: center;
+}
+
+.empty-heart {
+  color: #a17b45;
+  font-size: 65px;
+}
+
+.empty-wishlist h2 {
+  font-family: Georgia, serif;
+  font-size: 27px;
+  font-weight: 400;
+}
+
+.empty-wishlist p {
+  color: #777;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.shop-button {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 15px 28px;
+  background: #252525;
+  color: #fff;
+  text-decoration: none;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+}
+
+.wishlist-message {
+  padding: 35px;
+  text-align: center;
+  color: #777;
+}
+
+.wishlist-message.error {
+  color: #b33a3a;
+}
+
+.wishlist-message button {
+  display: block;
+  margin: 15px auto;
+  padding: 10px 20px;
+  border: 1px solid #a17b45;
+  background: transparent;
+  color: #896638;
+  cursor: pointer;
+}
+
+@media (max-width: 1000px) {
+  .wishlist-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .wishlist-page {
+    padding: 35px 5%;
+  }
+
+  .wishlist-header h1 {
+    font-size: 34px;
+  }
+
+  .wishlist-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .product-image {
+    height: 180px;
+  }
+
+  .product-info {
+    padding: 12px;
+  }
+
+  .wishlist-toolbar {
+    gap: 10px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 400px) {
+  .wishlist-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .product-image {
+    height: 230px;
+  }
+}

@@ -1,0 +1,321 @@
+
+<div class="checkout-page">
+
+  <div class="checkout-container">
+
+    <div class="checkout-heading">
+      <span class="eyebrow">SECURE CHECKOUT</span>
+      <h1>Complete Your Order</h1>
+      <p>You're just one step away from receiving your favourites.</p>
+    </div>
+
+    <div *ngIf="loading" class="loading-state">
+      <div class="spinner"></div>
+      <p>Preparing your checkout...</p>
+    </div>
+
+    <div *ngIf="errorMessage && !loading" class="alert-message error-message">
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="confirmedOrder" class="order-success">
+
+      <div class="success-icon">✓</div>
+
+      <span class="eyebrow">ORDER CONFIRMED</span>
+
+      <h2>Thank You for Shopping!</h2>
+
+      <p>Your order has been placed successfully.</p>
+
+      <div class="success-order-details">
+        <div>
+          <span>Order Number</span>
+          <strong>{{ confirmedOrder.orderId }}</strong>
+        </div>
+
+        <div>
+          <span>Order Total</span>
+          <strong>₹{{ confirmedOrder.totalAmount | number:'1.2-2' }}</strong>
+        </div>
+
+        <div>
+          <span>Payment Method</span>
+          <strong>Cash on Delivery</strong>
+        </div>
+
+        <div>
+          <span>Order Status</span>
+          <strong>{{ confirmedOrder.orderStatus }}</strong>
+        </div>
+      </div>
+
+      <div class="success-actions">
+        <button class="primary-button" (click)="viewMyOrders()">
+          View My Orders
+        </button>
+
+        <button class="secondary-button" (click)="continueShopping()">
+          Continue Shopping
+        </button>
+      </div>
+
+    </div>
+
+    <div
+      *ngIf="checkout && !loading && !confirmedOrder"
+      class="checkout-layout"
+    >
+
+      <!-- SHIPPING DETAILS -->
+
+      <section class="checkout-form-section">
+
+        <div class="section-heading">
+          <span class="step-number">01</span>
+          <div>
+            <h2>Shipping Information</h2>
+            <p>Where should we deliver your order?</p>
+          </div>
+        </div>
+
+        <form [formGroup]="shippingForm" (ngSubmit)="placeOrder()">
+
+          <div class="form-grid">
+
+            <div class="form-group full-width">
+              <label for="name">Full Name</label>
+              <input
+                id="name"
+                type="text"
+                formControlName="name"
+                placeholder="Enter your full name"
+              />
+              <small *ngIf="isInvalid('name')">
+                Please enter a valid name (at least 3 characters).
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label for="mobile">Mobile Number</label>
+              <input
+                id="mobile"
+                type="tel"
+                maxlength="10"
+                formControlName="mobile"
+                placeholder="10-digit mobile number"
+              />
+              <small *ngIf="isInvalid('mobile')">
+                Enter a valid 10-digit Indian mobile number.
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                placeholder="Enter your email"
+              />
+              <small *ngIf="isInvalid('email')">
+                Enter a valid email address.
+              </small>
+            </div>
+
+            <div class="form-group full-width">
+              <label for="street">House No. / Street Address</label>
+              <textarea
+                id="street"
+                rows="3"
+                formControlName="street"
+                placeholder="House number, street, area, landmark"
+              ></textarea>
+              <small *ngIf="isInvalid('street')">
+                Street address is required.
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label for="city">City</label>
+              <input
+                id="city"
+                type="text"
+                formControlName="city"
+                placeholder="Enter city"
+              />
+              <small *ngIf="isInvalid('city')">
+                City is required.
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label for="state">State</label>
+              <input
+                id="state"
+                type="text"
+                formControlName="state"
+                placeholder="Enter state"
+              />
+              <small *ngIf="isInvalid('state')">
+                State is required.
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label for="pinCode">PIN Code</label>
+              <input
+                id="pinCode"
+                type="text"
+                maxlength="6"
+                formControlName="pinCode"
+                placeholder="6-digit PIN code"
+              />
+              <small *ngIf="isInvalid('pinCode')">
+                Enter a valid 6-digit PIN code.
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label for="country">Country</label>
+              <input
+                id="country"
+                type="text"
+                formControlName="country"
+                placeholder="Country"
+              />
+              <small *ngIf="isInvalid('country')">
+                Country is required.
+              </small>
+            </div>
+
+          </div>
+
+          <!-- PAYMENT METHOD -->
+
+          <div class="payment-section">
+
+            <div class="section-heading">
+              <span class="step-number">02</span>
+              <div>
+                <h2>Payment Method</h2>
+                <p>Choose how you would like to pay.</p>
+              </div>
+            </div>
+
+            <div class="payment-option">
+              <div class="payment-icon">₹</div>
+
+              <div class="payment-info">
+                <strong>Cash on Delivery</strong>
+                <span>Pay when your order arrives.</span>
+              </div>
+
+              <span class="selected-check">✓</span>
+            </div>
+
+            <p class="payment-note">
+              Online payment is not available yet. Cash on Delivery is currently supported.
+            </p>
+
+          </div>
+
+          <div class="form-error" *ngIf="errorMessage">
+            {{ errorMessage }}
+          </div>
+
+          <button
+            type="submit"
+            class="primary-button place-order-button"
+            [disabled]="placingOrder"
+          >
+            <span *ngIf="!placingOrder">
+              Place Order · ₹{{ totalAmount | number:'1.2-2' }}
+            </span>
+
+            <span *ngIf="placingOrder">
+              Placing Your Order...
+            </span>
+          </button>
+
+          <p class="secure-note">
+            Your order details are securely processed.
+          </p>
+
+        </form>
+
+      </section>
+
+      <!-- ORDER SUMMARY -->
+
+      <aside class="order-summary">
+
+        <div class="summary-heading">
+          <h2>Order Summary</h2>
+          <span>{{ totalItems }} Items</span>
+        </div>
+
+        <div class="summary-products">
+
+          <div
+            class="summary-product"
+            *ngFor="let item of checkout.items"
+          >
+
+            <div class="product-image">
+              <img
+                [src]="getProductImage(item)"
+                [alt]="item.name"
+              />
+              <span class="quantity-badge">{{ item.quantity }}</span>
+            </div>
+
+            <div class="product-info">
+              <h3>{{ item.name }}</h3>
+              <p>Qty: {{ item.quantity }}</p>
+            </div>
+
+            <strong>
+              ₹{{ item.sellingPrice * item.quantity | number:'1.2-2' }}
+            </strong>
+
+          </div>
+
+        </div>
+
+        <div class="summary-divider"></div>
+
+        <div class="price-row">
+          <span>Subtotal</span>
+          <span>₹{{ subtotal | number:'1.2-2' }}</span>
+        </div>
+
+        <div class="price-row">
+          <span>Shipping</span>
+          <span *ngIf="shippingCharge === 0" class="free-shipping">
+            FREE
+          </span>
+          <span *ngIf="shippingCharge > 0">
+            ₹{{ shippingCharge | number:'1.2-2' }}
+          </span>
+        </div>
+
+        <div class="summary-divider"></div>
+
+        <div class="total-row">
+          <span>Total Amount</span>
+          <strong>₹{{ totalAmount | number:'1.2-2' }}</strong>
+        </div>
+
+        <div class="delivery-note">
+          <span class="delivery-icon">✓</span>
+          <p>Free standard shipping on your order.</p>
+        </div>
+
+      </aside>
+
+    </div>
+
+  </div>
+
+</div>

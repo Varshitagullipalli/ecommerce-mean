@@ -1,0 +1,163 @@
+
+<div class="orders-page">
+  <div class="orders-container">
+
+    <div class="orders-heading">
+      <div>
+        <span class="eyebrow">YOUR ACCOUNT</span>
+        <h1>My Orders</h1>
+        <p>Track and manage your purchases.</p>
+      </div>
+
+      <button
+        type="button"
+        class="continue-button"
+        (click)="continueShopping()"
+      >
+        <i class="bi bi-arrow-left"></i>
+        Continue Shopping
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="loading-state">
+      <div class="spinner-border" role="status"></div>
+      <p>Loading your orders...</p>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="!loading && errorMessage" class="error-message">
+      {{ errorMessage }}
+
+      <button type="button" (click)="loadOrders()">
+        Try Again
+      </button>
+    </div>
+
+    <!-- Empty Orders -->
+    <div
+      *ngIf="!loading && !errorMessage && orders.length === 0"
+      class="empty-orders"
+    >
+      <div class="empty-icon">
+        <i class="bi bi-box-seam"></i>
+      </div>
+
+      <h2>No Orders Yet</h2>
+
+      <p>
+        You haven't placed any orders yet.
+        Discover something special from our collection.
+      </p>
+
+      <button
+        type="button"
+        class="shop-button"
+        (click)="continueShopping()"
+      >
+        Start Shopping
+        <i class="bi bi-arrow-right"></i>
+      </button>
+    </div>
+
+    <!-- Orders List -->
+    <div
+      *ngIf="!loading && !errorMessage && orders.length > 0"
+      class="orders-list"
+    >
+
+      <div class="orders-count">
+        <strong>{{ orders.length }} Orders</strong>
+        <span>Your purchase history</span>
+      </div>
+
+      <article class="order-card" *ngFor="let order of orders">
+
+        <!-- Order Header -->
+        <div class="order-header">
+
+          <div class="order-info">
+            <span>ORDER NUMBER</span>
+            <strong>{{ order.orderId }}</strong>
+          </div>
+
+          <div class="order-info">
+            <span>ORDER DATE</span>
+            <strong>{{ formatDate(order.createdAt) }}</strong>
+          </div>
+
+          <div class="order-info">
+            <span>PAYMENT METHOD</span>
+            <strong>
+              {{ order.paymentMethod === 'COD' ? 'Cash on Delivery' : 'Online Payment' }}
+            </strong>
+          </div>
+
+          <div class="status-wrapper">
+            <span
+              class="status-badge"
+              [ngClass]="getStatusClass(order.orderStatus)"
+            >
+              {{ order.orderStatus }}
+            </span>
+          </div>
+
+        </div>
+
+        <!-- Order Products -->
+        <div class="order-products">
+
+          <div class="order-product" *ngFor="let item of order.items">
+
+            <div class="product-image">
+              <img
+                *ngIf="item.image"
+                [src]="item.image.startsWith('http') ? item.image : '/' + item.image.replace('/', '')"
+                [alt]="item.name"
+              />
+
+              <div *ngIf="!item.image" class="image-placeholder">
+                <i class="bi bi-image"></i>
+              </div>
+            </div>
+
+            <div class="product-details">
+              <h3>{{ item.name }}</h3>
+              <p>Quantity: {{ item.quantity }}</p>
+            </div>
+
+            <strong class="product-price">
+              ₹{{ item.sellingPrice * item.quantity | number:'1.2-2' }}
+            </strong>
+
+          </div>
+
+        </div>
+
+        <!-- Order Footer -->
+        <div class="order-footer">
+
+          <div class="order-total">
+            <span>{{ getItemCount(order) }} Items</span>
+            <strong>
+              Total: ₹{{ order.totalAmount | number:'1.2-2' }}
+            </strong>
+          </div>
+
+          <button
+            type="button"
+            class="view-order-button"
+            (click)="viewOrder(order._id)"
+          >
+            View Order Details
+            <i class="bi bi-arrow-right"></i>
+          </button>
+
+        </div>
+
+      </article>
+
+    </div>
+
+  </div>
+</div>

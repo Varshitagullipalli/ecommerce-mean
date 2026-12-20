@@ -1,0 +1,277 @@
+
+<section class="product-details-page">
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="details-loading">
+      <div class="loader"></div>
+      <p>Loading product details...</p>
+    </div>
+  }
+
+  <!-- Error -->
+  @else if (errorMessage) {
+    <div class="details-error">
+      <h2>Product unavailable</h2>
+      <p>{{ errorMessage }}</p>
+
+      <button type="button" (click)="goBack()">
+        Back to Products
+      </button>
+    </div>
+  }
+
+  <!-- Product Details -->
+  @else if (product) {
+
+    <div class="breadcrumb">
+      <a routerLink="/">Home</a>
+      <span>/</span>
+      <a routerLink="/products">Products</a>
+      <span>/</span>
+      <span>{{ product.name }}</span>
+    </div>
+
+    <div class="details-layout">
+
+      <!-- Product Images -->
+      <div class="product-gallery">
+
+        <div class="main-image-wrapper">
+
+          <img
+            [src]="selectedImage || '/images/product-placeholder.jpeg'"
+            [alt]="product.name"
+            class="main-product-image">
+
+          @if (getDiscount() > 0) {
+            <span class="details-discount">
+              {{ getDiscount() }}% OFF
+            </span>
+          }
+
+        </div>
+
+        @if (product.images && product.images.length > 1) {
+          <div class="thumbnail-list">
+
+            @for (image of product.images; track $index) {
+              <button
+                type="button"
+                class="thumbnail-button"
+                [class.selected]="selectedImage === getImageUrl(image)"
+                (click)="selectImage(image)">
+
+                <img
+                  [src]="getImageUrl(image)"
+                  [alt]="product.name + ' image ' + ($index + 1)">
+
+              </button>
+            }
+
+          </div>
+        }
+
+      </div>
+
+      <!-- Product Information -->
+      <div class="product-details-info">
+
+        <span class="details-brand">
+          {{ product.brand || 'NOVA COLLECTION' }}
+        </span>
+
+        <h1>{{ product.name }}</h1>
+
+        <div class="details-rating">
+          <span class="rating-star">★</span>
+          <strong>{{ product.rating || 'New' }}</strong>
+
+          @if (product.reviewCount) {
+            <span>({{ product.reviewCount }} reviews)</span>
+          }
+        </div>
+
+        <div class="details-price">
+
+          <strong>
+            ₹{{ getProductPrice() | number:'1.0-0' }}
+          </strong>
+
+          @if (getDiscount() > 0) {
+            <del>
+              ₹{{ product.price | number:'1.0-0' }}
+            </del>
+
+            <span class="details-savings">
+              {{ getDiscount() }}% OFF
+            </span>
+          }
+
+        </div>
+
+        <div class="details-divider"></div>
+
+        <!-- Description -->
+        <div class="details-description">
+          <h3>Product Description</h3>
+
+          <p>
+            {{ product.description || 'Discover quality and style with this carefully selected NOVA product.' }}
+          </p>
+        </div>
+
+        <!-- Availability -->
+        <div class="availability">
+
+          @if (isOutOfStock) {
+            <span class="out-of-stock">
+              <span></span> Currently Out of Stock
+            </span>
+          } @else {
+            <span class="in-stock">
+              <span></span> In Stock
+            </span>
+
+            @if ((product.stock ?? 0) <= 5) {
+              <small>Only {{ product.stock }} left!</small>
+            }
+          }
+
+        </div>
+
+        <!-- Quantity -->
+        <div class="quantity-section">
+
+          <label>Quantity</label>
+
+          <div class="quantity-control">
+
+            <button
+              type="button"
+              (click)="decreaseQuantity()"
+              [disabled]="quantity <= 1">
+              −
+            </button>
+
+            <span>{{ quantity }}</span>
+
+            <button
+              type="button"
+              (click)="increaseQuantity()"
+              [disabled]="isOutOfStock || quantity >= (product.stock ?? 0)">
+              +
+            </button>
+
+          </div>
+
+        </div>
+
+        <!-- Cart Success Message -->
+        @if (cartMessage) {
+          <div class="cart-success-message" role="status">
+            ✓ {{ cartMessage }}
+            <a routerLink="/cart">View Cart</a>
+          </div>
+        }
+
+        <!-- Cart Error Message -->
+        @if (cartError) {
+          <div class="cart-error-message" role="alert">
+            {{ cartError }}
+          </div>
+        }
+
+        <!-- Cart and Wishlist Buttons -->
+        <div class="details-actions">
+
+          <button
+            type="button"
+            class="add-cart-button"
+            [disabled]="isOutOfStock || addingToCart"
+            (click)="addToCart()">
+
+            @if (addingToCart) {
+              Adding...
+            } @else {
+              Add to Cart
+            }
+
+          </button>
+
+          <button
+            type="button"
+            class="buy-now-button"
+            [disabled]="isOutOfStock || addingToCart"
+            (click)="buyNow()">
+            Buy Now
+          </button>
+
+          <button
+            type="button"
+            class="wishlist-button"
+            [class.wishlisted]="isWishlisted"
+            [disabled]="wishlistLoading"
+            (click)="toggleWishlist()"
+            [attr.aria-label]="isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'">
+
+            @if (wishlistLoading) {
+              Updating...
+            } @else if (isWishlisted) {
+              ♥ Added to Wishlist
+            } @else {
+              ♡ Add to Wishlist
+            }
+
+          </button>
+
+        </div>
+
+        <!-- Wishlist Success Message -->
+        @if (wishlistMessage) {
+          <div class="cart-success-message" role="status">
+            {{ wishlistMessage }}
+          </div>
+        }
+
+        <!-- Wishlist Error Message -->
+        @if (wishlistError) {
+          <div class="cart-error-message" role="alert">
+            {{ wishlistError }}
+          </div>
+        }
+
+        <!-- Additional Information -->
+        <div class="product-promises">
+
+          <div>
+            <span>✓</span>
+            Quality Products
+          </div>
+
+          <div>
+            <span>✓</span>
+            Secure Shopping
+          </div>
+
+          <div>
+            <span>✓</span>
+            Easy Shopping Experience
+          </div>
+
+        </div>
+
+        <button
+          type="button"
+          class="back-button"
+          (click)="goBack()">
+          ← Back to Products
+        </button>
+
+      </div>
+
+    </div>
+
+  }
+
+</section>

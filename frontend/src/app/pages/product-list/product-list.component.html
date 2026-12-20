@@ -1,0 +1,263 @@
+
+<section class="product-list-page">
+
+  <!-- Page Heading -->
+  <div class="listing-header">
+    <div>
+      <span class="eyebrow">NOVA COLLECTION</span>
+
+      <h1>
+        {{ category ? (category | titlecase) : 'Explore Products' }}
+      </h1>
+
+      <p>Discover products curated for your everyday lifestyle.</p>
+    </div>
+
+    <div class="product-count">
+      {{ totalProducts }} products
+    </div>
+  </div>
+
+  <div class="listing-layout">
+
+    <!-- Filters Sidebar -->
+    <aside class="filter-sidebar">
+
+      <div class="filter-heading">
+        <h2>Filters</h2>
+
+        <button
+          type="button"
+          class="clear-button"
+          (click)="clearFilters()">
+          Clear all
+        </button>
+      </div>
+
+      <!-- Search -->
+      <div class="filter-group">
+        <h3>Search products</h3>
+
+        <input
+          type="text"
+          class="filter-input"
+          placeholder="Search products..."
+          [(ngModel)]="search"
+          (keyup.enter)="applyFilters()">
+
+        <button
+          type="button"
+          class="apply-button"
+          (click)="applyFilters()">
+          Search
+        </button>
+      </div>
+
+      <!-- Price Filter -->
+      <div class="filter-group">
+        <h3>Price Range</h3>
+
+        <div class="price-inputs">
+
+          <input
+            type="number"
+            min="0"
+            placeholder="Min ₹"
+            [(ngModel)]="minPrice">
+
+          <input
+            type="number"
+            min="0"
+            placeholder="Max ₹"
+            [(ngModel)]="maxPrice">
+
+        </div>
+
+        <button
+          type="button"
+          class="apply-button"
+          (click)="applyFilters()">
+          Apply Price
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- Product Content -->
+    <div class="product-content">
+
+      <!-- Sorting -->
+      <div class="product-toolbar">
+
+        <span>Showing {{ products.length }} of {{ totalProducts }} products</span>
+
+        <div class="sort-control">
+          <label for="sortProducts">Sort by:</label>
+
+          <select
+            id="sortProducts"
+            [(ngModel)]="selectedSort"
+            (change)="changeSort()">
+
+            <option value="newest">Newest Arrivals</option>
+            <option value="price-low-high">Price: Low to High</option>
+            <option value="price-high-low">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+            <option value="name">Name: A to Z</option>
+
+          </select>
+        </div>
+
+      </div>
+
+      <!-- Loading -->
+      @if (loading) {
+        <div class="loading-state">
+          <div class="loader"></div>
+          <p>Discovering products...</p>
+        </div>
+      }
+
+      <!-- Error -->
+      @else if (errorMessage) {
+        <div class="empty-state">
+          <h3>Something went wrong</h3>
+          <p>{{ errorMessage }}</p>
+
+          <button
+            type="button"
+            class="apply-button"
+            (click)="loadProducts()">
+            Try Again
+          </button>
+        </div>
+      }
+
+      <!-- Empty Products -->
+      @else if (products.length === 0) {
+        <div class="empty-state">
+          <h3>No products found</h3>
+          <p>Try changing your search or filters.</p>
+
+          <button
+            type="button"
+            class="apply-button"
+            (click)="clearFilters()">
+            Clear Filters
+          </button>
+        </div>
+      }
+
+      <!-- Product Grid -->
+      @else {
+
+        <div class="product-grid">
+
+          @for (product of products; track trackByProduct($index, product)) {
+
+            <article
+              class="product-card"
+              (click)="openProduct(product)">
+
+              <div class="product-image-wrapper">
+
+                <img
+                  [src]="getProductImage(product)"
+                  [alt]="product.name"
+                  class="product-image"
+                  loading="lazy">
+
+                @if (getDiscount(product) > 0) {
+                  <span class="discount-badge">
+                    {{ getDiscount(product) }}% OFF
+                  </span>
+                }
+
+                @if (product.stock === 0) {
+                  <span class="stock-badge">Out of Stock</span>
+                }
+
+              </div>
+
+              <div class="product-information">
+
+                <span class="product-brand">
+                  {{ product.brand || 'NOVA' }}
+                </span>
+
+                <h3>{{ product.name }}</h3>
+
+                <div class="product-rating">
+                  <span>★</span>
+                  {{ product.rating || 'New' }}
+
+                  @if (product.reviewCount) {
+                    <span class="review-count">
+                      ({{ product.reviewCount }})
+                    </span>
+                  }
+                </div>
+
+                <div class="product-pricing">
+
+                  <strong>
+                    ₹{{ getProductPrice(product) | number:'1.0-0' }}
+                  </strong>
+
+                  @if (getDiscount(product) > 0) {
+                    <del>
+                      ₹{{ product.price | number:'1.0-0' }}
+                    </del>
+                  }
+
+                </div>
+
+              </div>
+
+            </article>
+
+          }
+
+        </div>
+
+        <!-- Pagination -->
+        @if (totalPages > 1) {
+
+          <div class="pagination">
+
+            <button
+              type="button"
+              [disabled]="currentPage === 1"
+              (click)="changePage(currentPage - 1)">
+              Previous
+            </button>
+
+            @for (page of [].constructor(totalPages); track $index) {
+
+              <button
+                type="button"
+                [class.active]="currentPage === $index + 1"
+                (click)="changePage($index + 1)">
+                {{ $index + 1 }}
+              </button>
+
+            }
+
+            <button
+              type="button"
+              [disabled]="currentPage === totalPages"
+              (click)="changePage(currentPage + 1)">
+              Next
+            </button>
+
+          </div>
+
+        }
+
+      }
+
+    </div>
+
+  </div>
+
+</section>

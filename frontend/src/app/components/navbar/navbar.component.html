@@ -1,0 +1,246 @@
+
+<header class="site-header">
+
+  <div class="top-header">
+
+    <a class="brand-logo" routerLink="/">
+      <span class="brand-symbol">N</span>
+      <span class="brand-name">NOVA<span class="brand-dot">.</span></span>
+    </a>
+
+    <div class="header-search">
+      <span class="search-icon">⌕</span>
+      <input
+        type="text"
+        placeholder="Search for products, brands and more..."
+        aria-label="Search products"
+      />
+    </div>
+
+    <div class="header-actions">
+
+      @if (currentUser) {
+
+        <div class="account-wrapper">
+
+          <button
+            type="button"
+            class="header-action"
+            (click)="toggleAccountMenu()"
+          >
+            <span class="action-icon">♙</span>
+            <span>{{ currentUser.name }}</span>
+            <span class="nav-chevron">⌄</span>
+          </button>
+
+          @if (accountMenuOpen) {
+
+            <div class="account-dropdown">
+
+              <div class="account-user-info">
+                <strong>{{ currentUser.name }}</strong>
+                <small>{{ currentUser.email }}</small>
+              </div>
+
+              <a routerLink="/" (click)="accountMenuOpen = false">
+                My Account
+              </a>
+
+              <a routerLink="/my-orders" (click)="accountMenuOpen = false">
+                My Orders
+              </a>
+
+              @if (currentUser.role === 'admin') {
+
+                <div class="dropdown-divider"></div>
+
+                <a routerLink="/admin" (click)="accountMenuOpen = false">
+                  <i class="bi bi-speedometer2"></i>
+                  Admin Dashboard
+                </a>
+
+                <a routerLink="/admin/products" (click)="accountMenuOpen = false">
+                  <i class="bi bi-box-seam"></i>
+                  Product Management
+                </a>
+
+                <a routerLink="/admin/orders" (click)="accountMenuOpen = false">
+                  <i class="bi bi-receipt"></i>
+                  Order Management
+                </a>
+
+              }
+
+              <button type="button" (click)="logout()">
+                Sign Out
+              </button>
+
+            </div>
+
+          }
+
+        </div>
+
+      } @else {
+
+        <a routerLink="/login" class="header-action">
+          <span class="action-icon">♙</span>
+          <span>Login</span>
+        </a>
+
+        <a routerLink="/register" class="header-action">
+          <span class="action-icon">＋</span>
+          <span>Register</span>
+        </a>
+
+      }
+
+      <a routerLink="/wishlist" class="header-action">
+        <i class="bi bi-heart"></i>
+        <span>Wishlist</span>
+      </a>
+
+      <a routerLink="/cart" class="header-action cart-link">
+        <span class="action-icon">▢</span>
+        <span>Cart</span>
+        <span class="cart-count" *ngIf="cartCount > 0">
+          {{ cartCount }}
+        </span>
+      </a>
+
+    </div>
+
+  </div>
+
+  <nav class="category-nav" aria-label="Main categories">
+
+    <div class="nav-inner">
+
+      @if (loading) {
+        <span class="nav-status">Loading categories...</span>
+      } @else if (errorMessage) {
+        <span class="nav-error">{{ errorMessage }}</span>
+      } @else {
+
+        @for (category of categories; track category._id) {
+
+          <div
+            class="nav-item"
+            [class.open]="activeMenuSlug === category.slug"
+          >
+
+            <button
+              type="button"
+              class="nav-link"
+              [attr.aria-expanded]="activeMenuSlug === category.slug"
+              (click)="toggleMenu(category.slug)"
+            >
+              {{ category.name }}
+              <span class="nav-chevron">⌄</span>
+            </button>
+
+            @if (category.children.length > 0) {
+
+              <div class="mega-menu">
+
+                <div class="mega-menu-heading">
+                  <span class="mega-eyebrow">EXPLORE COLLECTIONS</span>
+                  <h2>{{ category.name }}</h2>
+                  <p>Discover something you'll love.</p>
+                </div>
+
+                <div class="mega-menu-columns">
+
+                  @for (section of category.children; track section._id) {
+
+                    <div class="mega-column">
+
+                      @if (section.children.length === 0) {
+
+                        <a
+                          class="mega-column-title"
+                          [routerLink]="['/products']"
+                          [queryParams]="{ category: section.slug }"
+                          (click)="closeMenu()"
+                        >
+                          {{ section.name }}
+                        </a>
+
+                      } @else {
+
+                        <h3>{{ section.name }}</h3>
+
+                        @for (item of section.children; track item._id) {
+
+                          @if (item.children.length > 0) {
+
+                            <div class="mega-subcategory">
+
+                              <a
+                                class="mega-direct-link"
+                                [routerLink]="['/products']"
+                                [queryParams]="{ category: item.slug }"
+                                (click)="closeMenu()"
+                              >
+                                {{ item.name }}
+                                <span>→</span>
+                              </a>
+
+                              @for (subItem of item.children; track subItem._id) {
+
+                                <a
+                                  class="mega-link"
+                                  [routerLink]="['/products']"
+                                  [queryParams]="{ category: subItem.slug }"
+                                  (click)="closeMenu()"
+                                >
+                                  {{ subItem.name }}
+                                </a>
+
+                              }
+
+                            </div>
+
+                          } @else {
+
+                            <a
+                              class="mega-link"
+                              [routerLink]="['/products']"
+                              [queryParams]="{ category: item.slug }"
+                              (click)="closeMenu()"
+                            >
+                              {{ item.name }}
+                            </a>
+
+                          }
+
+                        }
+
+                      }
+
+                    </div>
+
+                  }
+
+                </div>
+
+                <div class="mega-menu-footer">
+                  <span>Explore the {{ category.name }} collection</span>
+                  <span>Discover more →</span>
+                </div>
+
+              </div>
+
+            }
+
+          </div>
+
+        }
+
+      }
+
+    </div>
+
+  </nav>
+
+</header>

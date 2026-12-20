@@ -1,0 +1,330 @@
+
+<main class="home-page">
+
+  <!-- HERO BANNER -->
+  <section class="hero-section">
+
+    <div class="hero-content">
+      <span class="hero-eyebrow">THE NOVA COLLECTION</span>
+
+      <h1>
+        Discover Your<br />
+        Everyday <span>Style.</span>
+      </h1>
+
+      <p>
+        Explore fashion, technology, kitchen essentials and furniture
+        curated for the way you live.
+      </p>
+
+      <div class="hero-buttons">
+        <a routerLink="/" fragment="shop-categories" class="primary-button">
+          EXPLORE COLLECTION <span>→</span>
+        </a>
+      </div>
+
+      <div class="hero-note">
+        <span class="note-line"></span>
+        A LITTLE MORE STYLE. A LOT MORE YOU.
+      </div>
+    </div>
+
+    <div class="hero-decoration">
+      <div class="decoration-circle"></div>
+      <div class="decoration-text">N</div>
+      <div class="decoration-caption">
+        NEW SEASON<br />NEW POSSIBILITIES
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- SHOP BY CATEGORY -->
+  <section class="category-section" id="shop-categories">
+
+    <div class="section-heading">
+      <div>
+        <span class="section-eyebrow">EXPLORE NOVA</span>
+        <h2>Shop by Category</h2>
+        <p>Find everything you need, all in one place.</p>
+      </div>
+    </div>
+
+    @if (categoriesLoading) {
+      <p class="loading-message">Loading categories...</p>
+    } @else if (categoryError) {
+      <p class="error-message">{{ categoryError }}</p>
+    } @else {
+
+      <div class="category-grid">
+
+        @for (category of categories; track trackCategory($index, category)) {
+
+          <a
+            class="category-card"
+            [routerLink]="['/products']"
+            [queryParams]="{ category: category.slug }"
+          >
+
+            <div
+              class="category-art"
+              [class.fashion-art]="category.slug === 'fashion'"
+              [class.technology-art]="category.slug === 'technology'"
+              [class.kitchen-art]="category.slug === 'kitchen'"
+              [class.furniture-art]="category.slug === 'furniture'"
+            >
+
+              <img
+                [src]="getCategoryImage(category)"
+                [alt]="category.name"
+                class="category-image"
+              />
+
+              <span class="category-number">
+                0{{ $index + 1 }}
+              </span>
+
+            </div>
+
+            <div class="category-card-info">
+              <div>
+                <h3>{{ category.name }}</h3>
+                <p>{{ category.children.length }} collections</p>
+              </div>
+
+              <span class="category-arrow">↗</span>
+            </div>
+
+          </a>
+
+        }
+
+      </div>
+
+    }
+
+  </section>
+
+
+  <!-- FEATURED PRODUCTS -->
+  <section class="product-section" id="featured-products">
+
+    <div class="section-heading product-heading">
+
+      <div>
+        <span class="section-eyebrow">HANDPICKED FOR YOU</span>
+        <h2>Featured Products</h2>
+        <p>Discover some of our selected favourites.</p>
+      </div>
+
+      <a routerLink="/products" class="view-all-label">
+        OUR PICKS <span>→</span>
+      </a>
+
+    </div>
+
+    @if (featuredLoading) {
+      <p class="loading-message">Loading featured products...</p>
+    } @else if (featuredError) {
+      <p class="error-message">{{ featuredError }}</p>
+    } @else if (featuredProducts.length === 0) {
+      <p class="empty-message">No featured products available yet.</p>
+    } @else {
+
+      <div class="product-grid">
+
+        @for (product of featuredProducts; track trackProduct($index, product)) {
+
+          <a
+            class="product-card"
+            [routerLink]="['/products', product.slug]"
+          >
+
+            <div class="product-image">
+
+              <img
+                [src]="getProductImage(product)"
+                [alt]="product.name"
+              />
+
+              @if (getDiscount(product) > 0) {
+                <span class="discount-badge">
+                  {{ getDiscount(product) }}% OFF
+                </span>
+              }
+
+              @if (product.isBestSeller) {
+                <span class="product-tag">BESTSELLER</span>
+              }
+
+            </div>
+
+            <div class="product-details">
+
+              <span class="product-brand">
+                {{ product.brand || 'NOVA' }}
+              </span>
+
+              <h3>{{ product.name }}</h3>
+
+              <div class="product-price">
+                <strong>
+                  ₹{{ getProductPrice(product) | number:'1.0-0' }}
+                </strong>
+
+                @if (product.price > getProductPrice(product)) {
+                  <del>
+                    ₹{{ product.price | number:'1.0-0' }}
+                  </del>
+                }
+              </div>
+
+              @if (product.rating) {
+                <div class="product-rating">
+                  <span>★</span>
+                  {{ product.rating }}
+                  <small>
+                    ({{ product.reviewCount || 0 }} reviews)
+                  </small>
+                </div>
+              }
+
+            </div>
+
+          </a>
+
+        }
+
+      </div>
+
+    }
+
+  </section>
+
+
+  <!-- PROMOTIONAL BANNER -->
+  <section class="promo-section">
+
+    <div class="promo-content">
+
+      <span class="section-eyebrow">THE NOVA EDIT</span>
+
+      <h2>
+        Make room for<br />something <span>new.</span>
+      </h2>
+
+      <p>
+        From thoughtful essentials to everyday favourites,
+        find something worth bringing home.
+      </p>
+
+      <a routerLink="/products" class="promo-link">
+        EXPLORE NOVA <span>→</span>
+      </a>
+
+    </div>
+
+    <div class="promo-decoration">
+      <span>DISCOVER</span>
+      <strong>N.</strong>
+      <span>YOUR NEXT FAVOURITE</span>
+    </div>
+
+  </section>
+
+
+  <!-- BEST SELLERS -->
+  <section class="product-section best-seller-section">
+
+    <div class="section-heading product-heading">
+
+      <div>
+        <span class="section-eyebrow">CUSTOMER FAVOURITES</span>
+        <h2>Best Sellers</h2>
+        <p>Popular picks from our collections.</p>
+      </div>
+
+      <a routerLink="/products" class="view-all-label">
+        MOST LOVED <span>→</span>
+      </a>
+
+    </div>
+
+    @if (bestSellersLoading) {
+      <p class="loading-message">Loading best sellers...</p>
+    } @else if (bestSellerError) {
+      <p class="error-message">{{ bestSellerError }}</p>
+    } @else if (bestSellerProducts.length === 0) {
+      <p class="empty-message">No best sellers available yet.</p>
+    } @else {
+
+      <div class="product-grid">
+
+        @for (product of bestSellerProducts; track trackProduct($index, product)) {
+
+          <a
+            class="product-card"
+            [routerLink]="['/products', product.slug]"
+          >
+
+            <div class="product-image">
+
+              <img
+                [src]="getProductImage(product)"
+                [alt]="product.name"
+              />
+
+              @if (getDiscount(product) > 0) {
+                <span class="discount-badge">
+                  {{ getDiscount(product) }}% OFF
+                </span>
+              }
+
+              <span class="product-tag">BESTSELLER</span>
+
+            </div>
+
+            <div class="product-details">
+
+              <span class="product-brand">
+                {{ product.brand || 'NOVA' }}
+              </span>
+
+              <h3>{{ product.name }}</h3>
+
+              <div class="product-price">
+                <strong>
+                  ₹{{ getProductPrice(product) | number:'1.0-0' }}
+                </strong>
+
+                @if (product.price > getProductPrice(product)) {
+                  <del>
+                    ₹{{ product.price | number:'1.0-0' }}
+                  </del>
+                }
+              </div>
+
+              @if (product.rating) {
+                <div class="product-rating">
+                  <span>★</span>
+                  {{ product.rating }}
+                  <small>
+                    ({{ product.reviewCount || 0 }} reviews)
+                  </small>
+                </div>
+              }
+
+            </div>
+
+          </a>
+
+        }
+
+      </div>
+
+    }
+
+  </section>
+
+</main>
